@@ -1,1 +1,0 @@
-// Modul transaksi akan memuat data publik yang telah disaring dari Supabase.
