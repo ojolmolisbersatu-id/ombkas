@@ -1,1 +1,267 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Konfirmasi Pembayaran | OMB Finance</title><link rel="stylesheet" href="assets/css/style.css"></head><body><header class="subbar"><a href="index.html">←</a><b>Konfirmasi Pembayaran</b><a href="index.html">Beranda</a></header><main class="container"><div class="notice info">Anggota tidak perlu login. Konfirmasi belum dianggap lunas sampai diverifikasi bendahara.</div><form class="card form" id="confirmForm"><label>ID Anggota<input required placeholder="Contoh: OMB-110"></label><label>Nomor WhatsApp terdaftar<input required inputmode="tel" placeholder="Nomor WhatsApp"></label><label>Bulan yang dibayar<select multiple size="3"><option>Desember 2026</option><option>Januari 2027</option><option>Februari 2027</option></select><small>Pilih bulan yang dibayar.</small></label><label>Bukti transfer (opsional)<input type="file" accept="image/*,.pdf"></label><button class="primary" type="submit">Kirim Konfirmasi</button><p class="muted" id="formMessage">Form belum aktif sebelum endpoint backend aman selesai dibuat.</p></form></main><script>document.getElementById('confirmForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('formMessage').textContent='Belum terkirim. Integrasi backend belum diaktifkan.'})</script></body></html>
+
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#064b3b">
+  <title>Konfirmasi Iuran | OMB Finance</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <style>
+    .search-area { display:flex; gap:8px; }
+    .search-area input { flex:1; min-width:0; }
+    .search-area button { white-space:nowrap; }
+    .result-list { display:grid; gap:10px; margin-top:14px; }
+    .member-option {
+      display:block; width:100%; text-align:left;
+      padding:14px; border:1px solid #ddd;
+      border-radius:12px; background:white;
+      color:inherit; cursor:pointer;
+    }
+    .member-option.selected {
+      border:2px solid #087c53;
+      background:#f0faf5;
+    }
+    .member-option strong { display:block; }
+    .member-option small { display:block; margin-top:5px; }
+    .member-status { color:#087c53; font-size:12px; }
+    .selected-member {
+      padding:14px; border-radius:12px;
+      background:#eef8f2; margin-top:14px;
+    }
+    .hidden { display:none !important; }
+    .form-message { margin-top:12px; }
+  </style>
+</head>
+
+<body>
+
+<header class="subbar">
+  <a href="index.html">←</a>
+  <b>Konfirmasi Iuran</b>
+  <a href="index.html">Beranda</a>
+</header>
+
+<main class="container">
+
+  <div class="notice info">
+    Anggota tidak perlu login untuk mencari anggota.
+    Pembayaran baru dianggap lunas setelah diverifikasi bendahara.
+  </div>
+
+  <section class="card form">
+
+    <h2>1. Cari Anggota OMB</h2>
+
+    <label for="memberSearch">
+      Masukkan nama atau ID Anggota
+    </label>
+
+    <div class="search-area">
+      <input
+        id="memberSearch"
+        type="search"
+        placeholder="Contoh: Budi atau OMB-012"
+        autocomplete="off"
+      >
+      <button class="primary" type="button" id="searchButton">
+        Cari
+      </button>
+    </div>
+
+    <p class="muted">
+      Masukkan minimal 3 karakter.
+      Jika nama sama, pilih anggota berdasarkan ID OMB.
+    </p>
+
+    <p id="searchMessage" class="form-message muted"></p>
+
+    <div id="resultList" class="result-list"></div>
+
+    <div id="selectedMember" class="selected-member hidden">
+      <strong>Anggota terpilih</strong>
+      <p id="selectedName"></p>
+      <small id="selectedCode"></small>
+      <p class="member-status" id="selectedStatus"></p>
+      <button type="button" id="changeMember">
+        Ganti anggota
+      </button>
+    </div>
+
+  </section>
+
+  <section id="paymentSection" class="card form hidden">
+
+    <h2>2. Informasi Pembayaran</h2>
+
+    <p>
+      Iuran keanggotaan:
+      <strong>Rp5.000 / bulan</strong>
+    </p>
+
+    <p class="muted">
+      Pemilihan bulan dan pengiriman pembayaran akan diaktifkan
+      setelah sistem verifikasi identitas selesai dibuat.
+    </p>
+
+    <button type="button" class="primary" disabled>
+      Lanjut Pembayaran
+    </button>
+
+    <p class="muted">
+      Fitur pembayaran belum aktif.
+    </p>
+
+  </section>
+
+</main>
+
+<script>
+const FUNCTION_URL =
+  "https://vkuhlncntybxenqcjgtb.supabase.co/functions/v1/omb-member-search";
+
+const SUPABASE_KEY =
+  "sb_publishable_S0okegjD1ZbnATI2P-wqQ_NcuQK3Ck";
+
+const searchInput = document.getElementById("memberSearch");
+const searchButton = document.getElementById("searchButton");
+const searchMessage = document.getElementById("searchMessage");
+const resultList = document.getElementById("resultList");
+const selectedBox = document.getElementById("selectedMember");
+const paymentSection = document.getElementById("paymentSection");
+
+let selectedMember = null;
+
+async function searchMembers() {
+  const keyword = searchInput.value.trim();
+
+  resultList.replaceChildren();
+  selectedBox.classList.add("hidden");
+  paymentSection.classList.add("hidden");
+  selectedMember = null;
+
+  if (keyword.length < 3) {
+    searchMessage.textContent =
+      "Masukkan minimal 3 karakter untuk mencari.";
+    return;
+  }
+
+  searchButton.disabled = true;
+  searchMessage.textContent = "Sedang mencari anggota...";
+
+  try {
+    const response = await fetch(FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY
+      },
+      body: JSON.stringify({ q: keyword })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || "Pencarian gagal."
+      );
+    }
+
+    if (!result.success || !result.data?.length) {
+      searchMessage.textContent =
+        "Anggota tidak ditemukan. Periksa kembali nama atau ID OMB.";
+      return;
+    }
+
+    searchMessage.textContent =
+      "Ditemukan " + result.data.length + " anggota. Pilih yang benar:";
+
+    result.data.forEach(member => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "member-option";
+
+      const name = document.createElement("strong");
+      name.textContent = member.full_name;
+
+      const code = document.createElement("small");
+      code.textContent = "ID Anggota: " + member.member_code;
+
+      const status = document.createElement("small");
+      status.className = "member-status";
+      status.textContent =
+        member.status === "active" ? "Anggota Aktif" : "Nonaktif";
+
+      button.append(name, code, status);
+
+      button.addEventListener("click", () => {
+        chooseMember(member, button);
+      });
+
+      resultList.appendChild(button);
+    });
+
+  } catch (error) {
+    console.error(error);
+    searchMessage.textContent =
+      "Gagal mencari anggota: " + error.message;
+  } finally {
+    searchButton.disabled = false;
+  }
+}
+
+function chooseMember(member, button) {
+  selectedMember = member;
+
+  document.querySelectorAll(".member-option").forEach(item => {
+    item.classList.remove("selected");
+  });
+
+  button.classList.add("selected");
+
+  document.getElementById("selectedName").textContent =
+    member.full_name;
+
+  document.getElementById("selectedCode").textContent =
+    "ID Anggota: " + member.member_code;
+
+  document.getElementById("selectedStatus").textContent =
+    member.status === "active"
+      ? "Status: Aktif"
+      : "Status: Nonaktif";
+
+  selectedBox.classList.remove("hidden");
+
+  if (member.status === "active") {
+    paymentSection.classList.remove("hidden");
+  } else {
+    paymentSection.classList.add("hidden");
+  }
+
+  searchMessage.textContent =
+    "Anggota berhasil dipilih.";
+}
+
+searchButton.addEventListener("click", searchMembers);
+
+searchInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    searchMembers();
+  }
+});
+
+document.getElementById("changeMember")
+  .addEventListener("click", () => {
+    selectedMember = null;
+    selectedBox.classList.add("hidden");
+    paymentSection.classList.add("hidden");
+    document.querySelectorAll(".member-option").forEach(item => {
+      item.classList.remove("selected");
+    });
+  });
+</script>
+
+</body>
+</html>
