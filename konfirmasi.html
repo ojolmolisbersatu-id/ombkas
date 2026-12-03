@@ -9,29 +9,85 @@
   <link rel="stylesheet" href="assets/css/style.css">
 
   <style>
-    .search-area { display:flex; gap:8px; }
-    .search-area input { flex:1; min-width:0; }
-    .search-area button { white-space:nowrap; }
-    .result-list { display:grid; gap:10px; margin-top:14px; }
+    .search-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .search-box input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      min-height: 52px;
+      padding: 14px;
+      border: 1px solid #ccd5d1;
+      border-radius: 12px;
+      font-size: 16px;
+      background: #fff;
+    }
+
+    .search-box button {
+      display: block;
+      width: 100%;
+      min-height: 52px;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+
+    .result-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
     .member-option {
-      display:block; width:100%; text-align:left;
-      padding:14px; border:1px solid #ddd;
-      border-radius:12px; background:white;
-      color:inherit; cursor:pointer;
+      width: 100%;
+      padding: 15px;
+      text-align: left;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      background: white;
+      color: #26332e;
+      cursor: pointer;
     }
+
     .member-option.selected {
-      border:2px solid #087c53;
-      background:#f0faf5;
+      border: 2px solid #087c53;
+      background: #f0faf5;
     }
-    .member-option strong { display:block; }
-    .member-option small { display:block; margin-top:5px; }
-    .member-status { color:#087c53; font-size:12px; }
+
+    .member-option strong,
+    .member-option small {
+      display: block;
+    }
+
+    .member-option small {
+      margin-top: 5px;
+    }
+
+    .member-status {
+      color: #087c53;
+      font-size: 13px;
+    }
+
     .selected-member {
-      padding:14px; border-radius:12px;
-      background:#eef8f2; margin-top:14px;
+      padding: 15px;
+      margin-top: 15px;
+      border-radius: 12px;
+      background: #eef8f2;
     }
-    .hidden { display:none !important; }
-    .form-message { margin-top:12px; }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .form-message {
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+    }
   </style>
 </head>
 
@@ -58,21 +114,22 @@
       Masukkan nama atau ID Anggota
     </label>
 
-    <div class="search-area">
+    <div class="search-box">
       <input
         id="memberSearch"
         type="search"
         placeholder="Contoh: Budi atau OMB-012"
         autocomplete="off"
       >
+
       <button class="primary" type="button" id="searchButton">
-        Cari
+        Cari Anggota
       </button>
     </div>
 
     <p class="muted">
-      Masukkan minimal 3 karakter.
-      Jika nama sama, pilih anggota berdasarkan ID OMB.
+      Masukkan minimal 3 karakter. Jika ada nama kembar,
+      pilih anggota berdasarkan ID OMB.
     </p>
 
     <p id="searchMessage" class="form-message muted"></p>
@@ -84,8 +141,9 @@
       <p id="selectedName"></p>
       <small id="selectedCode"></small>
       <p class="member-status" id="selectedStatus"></p>
+
       <button type="button" id="changeMember">
-        Ganti anggota
+        Ganti Anggota
       </button>
     </div>
 
@@ -95,23 +153,14 @@
 
     <h2>2. Informasi Pembayaran</h2>
 
-    <p>
-      Iuran keanggotaan:
-      <strong>Rp5.000 / bulan</strong>
-    </p>
+    <p>Iuran keanggotaan:</p>
+    <h2>Rp5.000 / bulan</h2>
 
-    <p class="muted">
-      Pemilihan bulan dan pengiriman pembayaran akan diaktifkan
-      setelah sistem verifikasi identitas selesai dibuat.
-    </p>
-
-    <button type="button" class="primary" disabled>
-      Lanjut Pembayaran
-    </button>
-
-    <p class="muted">
-      Fitur pembayaran belum aktif.
-    </p>
+    <div class="notice info">
+      Tahap pembayaran belum diaktifkan.
+      Silakan tunggu sampai verifikasi identitas dan
+      sistem pengiriman pembayaran selesai dibuat.
+    </div>
 
   </section>
 
@@ -121,8 +170,9 @@
 const FUNCTION_URL =
   "https://vkuhlncntybxenqcjgtb.supabase.co/functions/v1/omb-member-search";
 
-const SUPABASE_KEY =
-  "sb_publishable_S0okegjD1ZbnATI2P-wqQ_NcuQK3Ck";
+// Ganti dengan Legacy anon key dari Supabase.
+// Jangan gunakan service_role key.
+const SUPABASE_KEY = "TEMPEL_LEGACY_ANON_KEY_DI_SINI";
 
 const searchInput = document.getElementById("memberSearch");
 const searchButton = document.getElementById("searchButton");
@@ -142,12 +192,18 @@ async function searchMembers() {
   selectedMember = null;
 
   if (keyword.length < 3) {
+    searchMessage.textContent = "Masukkan minimal 3 karakter.";
+    return;
+  }
+
+  if (SUPABASE_KEY === "TEMPEL_LEGACY_ANON_KEY_DI_SINI") {
     searchMessage.textContent =
-      "Masukkan minimal 3 karakter untuk mencari.";
+      "API key belum dipasang. Periksa konfigurasi terlebih dahulu.";
     return;
   }
 
   searchButton.disabled = true;
+  searchButton.textContent = "Mencari...";
   searchMessage.textContent = "Sedang mencari anggota...";
 
   try {
@@ -155,7 +211,7 @@ async function searchMembers() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY
+        "apikey": sb_publishable_S0okegjDg1ZbnATI2P-wqQ_NcuQK3Ck
       },
       body: JSON.stringify({ q: keyword })
     });
@@ -164,18 +220,19 @@ async function searchMembers() {
 
     if (!response.ok) {
       throw new Error(
-        result.message || "Pencarian gagal."
+        result.message || "HTTP " + response.status
       );
     }
 
     if (!result.success || !result.data?.length) {
       searchMessage.textContent =
-        "Anggota tidak ditemukan. Periksa kembali nama atau ID OMB.";
+        "Anggota tidak ditemukan. Periksa nama atau ID OMB.";
       return;
     }
 
     searchMessage.textContent =
-      "Ditemukan " + result.data.length + " anggota. Pilih yang benar:";
+      "Ditemukan " + result.data.length +
+      " anggota. Silakan pilih yang benar.";
 
     result.data.forEach(member => {
       const button = document.createElement("button");
@@ -191,7 +248,9 @@ async function searchMembers() {
       const status = document.createElement("small");
       status.className = "member-status";
       status.textContent =
-        member.status === "active" ? "Anggota Aktif" : "Nonaktif";
+        member.status === "active"
+          ? "Anggota Aktif"
+          : "Anggota Nonaktif";
 
       button.append(name, code, status);
 
@@ -208,6 +267,7 @@ async function searchMembers() {
       "Gagal mencari anggota: " + error.message;
   } finally {
     searchButton.disabled = false;
+    searchButton.textContent = "Cari Anggota";
   }
 }
 
@@ -239,8 +299,7 @@ function chooseMember(member, button) {
     paymentSection.classList.add("hidden");
   }
 
-  searchMessage.textContent =
-    "Anggota berhasil dipilih.";
+  searchMessage.textContent = "Anggota berhasil dipilih.";
 }
 
 searchButton.addEventListener("click", searchMembers);
@@ -252,15 +311,15 @@ searchInput.addEventListener("keydown", event => {
   }
 });
 
-document.getElementById("changeMember")
-  .addEventListener("click", () => {
-    selectedMember = null;
-    selectedBox.classList.add("hidden");
-    paymentSection.classList.add("hidden");
-    document.querySelectorAll(".member-option").forEach(item => {
-      item.classList.remove("selected");
-    });
+document.getElementById("changeMember").addEventListener("click", () => {
+  selectedMember = null;
+  selectedBox.classList.add("hidden");
+  paymentSection.classList.add("hidden");
+
+  document.querySelectorAll(".member-option").forEach(item => {
+    item.classList.remove("selected");
   });
+});
 </script>
 
 </body>
