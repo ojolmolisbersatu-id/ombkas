@@ -196,7 +196,7 @@ async function searchMembers() {
     return;
   }
 
-  if (SUPABASE_KEY === "TEMPEL_LEGACY_ANON_KEY_DI_SINI") {
+  if (SUPABASE_KEY === "sb_publishable_S0okegjDg1ZbnATI2P-wqQ_NcuQK3Ck") {
     searchMessage.textContent =
       "API key belum dipasang. Periksa konfigurasi terlebih dahulu.";
     return;
@@ -211,7 +211,7 @@ async function searchMembers() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "apikey": sb_publishable_S0okegjDg1ZbnATI2P-wqQ_NcuQK3Ck
+        "apikey": SUPABASE_KEY
       },
       body: JSON.stringify({ q: keyword })
     });
