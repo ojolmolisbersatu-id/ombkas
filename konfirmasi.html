@@ -172,7 +172,7 @@ const FUNCTION_URL =
 
 // Ganti dengan Legacy anon key dari Supabase.
 // Jangan gunakan service_role key.
-const SUPABASE_KEY = "95615a09-5aa8-4ceb-beec-b54aa587c756";
+const SUPABASE_KEY = "sb_publishable_S0okegjDg1ZbnATI2P-wqQ_NcuQK3Ck";
 
 const searchInput = document.getElementById("memberSearch");
 const searchButton = document.getElementById("searchButton");
@@ -196,7 +196,7 @@ async function searchMembers() {
     return;
   }
 
-  if (SUPABASE_KEY === "95615a09-5aa8-4ceb-beec-b54aa587c756") {
+  if (SUPABASE_KEY === "sb_publishable_S0okegjDg1ZbnATI2P-wqQ_NcuQK3Ck") {
     searchMessage.textContent =
       "API key belum dipasang. Periksa konfigurasi terlebih dahulu.";
     return;
