@@ -1,12 +1,161 @@
+
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#064b3b"><title>OMB Finance | Dashboard</title><link rel="stylesheet" href="assets/css/style.css"></head>
-<body><header class="topbar"><a class="brand" href="index.html"><img src="assets/img/logo-omb.png" alt="OMB"><span><b>OMB FINANCE</b><small>Ojol Molis Bersatu</small></span></a><a class="top-link" href="login.html">Login Pengurus</a></header>
-<main class="container"><section class="hero"><p>Ringkasan Keuangan OMB</p><h1 id="balance">Rp 0</h1><small>Saldo kas keseluruhan · menunggu koneksi backend</small></section>
-<section class="stats"><article class="card"><small>Anggota Sudah Membayar</small><strong id="paidCount">—</strong></article><article class="card"><small>Anggota Belum Membayar</small><strong id="unpaidCount">—</strong></article></section>
-<h2>Ringkasan Bulan Ini</h2><section class="card lines"><div><span>Pemasukan</span><b class="green">Rp 0</b></div><div><span>Pengeluaran</span><b class="red">Rp 0</b></div><div class="total"><span>Saldo Akhir</span><b>Rp 0</b></div></section>
-<h2>Menu OMB Finance</h2><section class="menu-grid"><a href="transaksi.html">⇄<b>Transaksi</b></a><a href="laporan.html">▤<b>Laporan Bulanan</b></a><a href="membership.html">♙<b>Membership</b></a><a href="konfirmasi.html">✓<b>Konfirmasi Pembayaran</b></a><a href="login.html">⚙<b>Admin / Bendahara</b></a></section>
-<p class="notice">Ini kerangka awal frontend. Angka masih contoh kosong dan belum terhubung ke Supabase.</p></main>
-<nav class="bottom"><a class="active" href="index.html">⌂<small>Beranda</small></a><a href="transaksi.html">⇄<small>Transaksi</small></a><a href="laporan.html">▤<small>Laporan</small></a></nav><script src="assets/js/dashboard.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/supabase.js"></script>
-</body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#064b3b">
+
+  <title>OMB Finance | Dashboard</title>
+
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <img src="assets/img/logo-omb.png" alt="OMB">
+      <span>
+        <b>OMB FINANCE</b>
+        <small>Ojol Molis Bersatu</small>
+      </span>
+    </a>
+
+    <a class="top-link" href="login.html">
+      Login Pengurus
+    </a>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <p>Ringkasan Keuangan OMB</p>
+      <h1 id="balance">Rp 0</h1>
+      <small>Saldo kas keseluruhan</small>
+    </section>
+
+    <h2>Statistik Keanggotaan</h2>
+
+    <section class="stats">
+
+      <article class="card">
+        <small>Total Anggota</small>
+        <strong id="totalMembers">Memuat...</strong>
+      </article>
+
+      <article class="card">
+        <small>Anggota Aktif</small>
+        <strong id="activeMembers">Memuat...</strong>
+      </article>
+
+      <article class="card">
+        <small>Anggota Nonaktif</small>
+        <strong id="inactiveMembers">Memuat...</strong>
+      </article>
+
+    </section>
+
+    <h2>Status Iuran</h2>
+
+    <section class="stats">
+
+      <article class="card">
+        <small>Anggota Sudah Membayar</small>
+        <strong id="paidCount">—</strong>
+      </article>
+
+      <article class="card">
+        <small>Anggota Belum Membayar</small>
+        <strong id="unpaidCount">—</strong>
+      </article>
+
+    </section>
+
+    <h2>Ringkasan Bulan Ini</h2>
+
+    <section class="card lines">
+
+      <div>
+        <span>Pemasukan</span>
+        <b class="green">Rp 0</b>
+      </div>
+
+      <div>
+        <span>Pengeluaran</span>
+        <b class="red">Rp 0</b>
+      </div>
+
+      <div class="total">
+        <span>Saldo Akhir</span>
+        <b>Rp 0</b>
+      </div>
+
+    </section>
+
+    <h2>Menu OMB Finance</h2>
+
+    <section class="menu-grid">
+
+      <a href="transaksi.html">
+        ⇄
+        <b>Transaksi</b>
+      </a>
+
+      <a href="laporan.html">
+        ▤
+        <b>Laporan Bulanan</b>
+      </a>
+
+      <a href="membership.html">
+        ♙
+        <b>Membership</b>
+      </a>
+
+      <a href="konfirmasi.html">
+        ✓
+        <b>Konfirmasi Pembayaran</b>
+      </a>
+
+      <a href="login.html">
+        ⚙
+        <b>Admin / Bendahara</b>
+      </a>
+
+    </section>
+
+    <p class="notice">
+      Data statistik anggota terhubung dengan database OMB.
+      Informasi keuangan akan ditampilkan setelah integrasi backend selesai.
+    </p>
+
+  </main>
+
+  <nav class="bottom">
+
+    <a class="active" href="index.html">
+      ⌂
+      <small>Beranda</small>
+    </a>
+
+    <a href="transaksi.html">
+      ⇄
+      <small>Transaksi</small>
+    </a>
+
+    <a href="laporan.html">
+      ▤
+      <small>Laporan</small>
+    </a>
+
+  </nav>
+
+  <!-- SUPABASE DIMUAT TERLEBIH DAHULU -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase.js"></script>
+
+  <!-- SCRIPT DASHBOARD -->
+  <script src="assets/js/dashboard.js"></script>
+
+</body>
+</html>
