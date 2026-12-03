@@ -196,11 +196,6 @@ async function searchMembers() {
     return;
   }
 
-  if (SUPABASE_KEY === "sb_publishable_S0okegjDg1ZbnATI2P-wqQ_NcuQK3Ck") {
-    searchMessage.textContent =
-      "API key belum dipasang. Periksa konfigurasi terlebih dahulu.";
-    return;
-  }
 
   searchButton.disabled = true;
   searchButton.textContent = "Mencari...";
