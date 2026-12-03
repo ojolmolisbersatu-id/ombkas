@@ -134,10 +134,11 @@ function formatMonth(date) {
 async function apiRequest(url, body) {
   const response = await fetch(url, {
     method:"POST",
-    headers:{
-      "Content-Type":"application/json",
-      "apikey":SUPABASE_KEY
-    },
+    headers: {
+  "Content-Type": "application/json",
+  "apikey": SUPABASE_KEY,
+  "Authorization": "Bearer " + SUPABASE_KEY
+},
     body:JSON.stringify(body)
   });
 
