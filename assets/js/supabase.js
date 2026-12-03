@@ -25,3 +25,40 @@ if (!window.supabase?.createClient) {
 
   console.log("OMB Finance: Supabase berhasil diinisialisasi.");
 }
+
+async function testSupabaseConnection() {
+  const status = document.createElement("div");
+  status.style.cssText = `
+    position:fixed;
+    bottom:10px;
+    left:10px;
+    right:10px;
+    padding:12px;
+    background:#fff;
+    border:1px solid #ddd;
+    border-radius:10px;
+    z-index:99999;
+    font-size:14px;
+  `;
+  status.textContent = "Memeriksa koneksi Supabase...";
+  document.body.appendChild(status);
+
+  try {
+    const { data, error } = await window.ombSupabase
+      .from("categories")
+      .select("id")
+      .limit(1);
+
+    if (error) throw error;
+
+    status.textContent = "Koneksi Supabase berhasil!";
+    status.style.color = "green";
+  } catch (error) {
+    status.textContent = "Koneksi gagal: " + error.message;
+    status.style.color = "red";
+  }
+}
+
+if (window.ombSupabase) {
+  window.addEventListener("load", testSupabaseConnection);
+}
